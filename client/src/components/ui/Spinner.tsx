@@ -1,7 +1,7 @@
 export default function Spinner() {
     return (
     <svg
-      class="ui-spinner"
+      class="inline-block size-4 animate-[spin_0.75s_linear_infinite] fill-ink-strong"
       width="24"
       height="24"
       viewBox="0 0 24 24"

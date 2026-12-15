@@ -13,12 +13,15 @@ export const Input: Component<InputProps> = (props) => {
   const inputId = () => props.id ?? `input-${generatedId}`;
   const messageId = () => `${inputId()}-message`;
   return (
-    <label class="ui-input-field" for={inputId()}>
-      <span class="ui-input-label">{props.label}</span>
+    <label class="grid gap-2" for={inputId()}>
+      <span class="text-[0.8rem] text-ink-strong">{props.label}</span>
       <input
         {...inputProps}
         id={inputId()}
-        class={["ui-input", props.class]}
+        class={[
+          "min-h-8 max-h-8 w-full rounded-md border border-border bg-transparent px-3 py-1 text-[0.85rem] text-ink-strong transition-[border-color,box-shadow] duration-[160ms] ease-[ease] placeholder:text-ink-faint enabled:hover:border-border-strong focus-visible:border-border-strong focus-visible:outline-none aria-[invalid=true]:border-danger disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-[0.65]",
+          props.class,
+        ]}
         aria-invalid={props.error ? "true" : undefined}
         aria-describedby={props.hint || props.error ? messageId() : undefined}
       />
@@ -26,8 +29,8 @@ export const Input: Component<InputProps> = (props) => {
         <p
           id={messageId()}
           class={[
-            "ui-input-message",
-            { "ui-input-message--error": !!props.error },
+            "m-0 text-[0.75rem] text-ink-muted",
+            { "text-danger": !!props.error },
           ]}
         >
           {props.error ?? props.hint}

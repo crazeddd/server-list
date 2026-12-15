@@ -1,7 +1,7 @@
 import {
   createSignal,
   Show,
-  splitProps,
+  omit,
   type Component,
   type ParentProps,
 } from "solid-js";
@@ -15,42 +15,41 @@ export type AccordionItemProps = ParentProps<{
 }>;
 
 export const Accordion: Component<AccordionProps> = (props) => {
-  const [local, accordionProps] = splitProps(props, ["class", "children"]);
+  const accordionProps = omit(props, "class", "children");
   return (
     <div
       {...accordionProps}
-      class={`ui-accordion${local.class ? ` ${local.class}` : ""}`}
+      class={["flex flex-col", props.class]}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 };
 
 export const AccordionItem: Component<AccordionItemProps> = (props) => {
-  const [local, itemProps] = splitProps(props, [
-    "title",
-    "defaultOpen",
-    "disabled",
-    "children",
-  ]);
-  const [open, setOpen] = createSignal(local.defaultOpen ?? false);
+  const itemProps = omit(props, "title", "defaultOpen", "disabled", "children");
+  const [open, setOpen] = createSignal(props.defaultOpen ?? false);
   return (
-    <div {...itemProps} class="ui-accordion__item">
+    <div {...itemProps} class="border-b border-border">
       <button
-        class="ui-accordion__trigger"
+        class="flex min-h-[3.25rem] w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-3 text-left text-ink-strong enabled:hover:text-ink-muted disabled:cursor-not-allowed disabled:opacity-50"
         type="button"
-        aria-expanded={open()}
-        disabled={local.disabled}
-        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open() ? "true" : "false"}
+        disabled={props.disabled}
+        onClick={() => {
+          setOpen((value) => !value);
+        }}
       >
-        <span>{local.title}</span>
+        <span>{props.title}</span>
         <Icon
-          class="ui-accordion__icon"
+          class="text-ink-muted"
           icon={open() ? "chevron-up" : "chevron-down"}
         />
       </button>
       <Show when={open()}>
-        <div class="ui-accordion__content">{local.children}</div>
+        <div class="flex flex-col gap-4 pb-4 text-ink-muted">
+          {props.children}
+        </div>
       </Show>
     </div>
   );

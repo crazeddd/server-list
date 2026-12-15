@@ -3,6 +3,7 @@ import { routePathFromFile } from 'filesystem-routing';
 import { fileRoutes } from 'filesystem-routing/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { defineConfig } from 'vitest/config';
+import tailwindcss from '@tailwindcss/vite';
 import solid from '@solidjs/vite-plugin';
 
 export default defineConfig({
@@ -12,6 +13,7 @@ export default defineConfig({
   // dist/client and the request handler to dist/server, plus the Node server
   // (dist/server/node.js) `npm start` runs.
   plugins: [
+    tailwindcss(),
     // Generates src/routeTree.gen.ts from src/routes; must be registered
     // before solid(). Each route's component compiles to a lazy chunk that
     // resolves at the read point during hydration (the router commits the
@@ -51,7 +53,7 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/api/v1': 'http://127.0.0.1:8080',
+      '/api/v1': 'http://127.0.0.1:8000',
     },
   },
   test: {

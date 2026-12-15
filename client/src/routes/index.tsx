@@ -1,217 +1,125 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/solid-query';
-import { createFileRoute } from '@tanstack/solid-router';
-import { createSignal, Show } from 'solid-js';
+import { createFileRoute, Link } from "@tanstack/solid-router";
+import { For } from "solid-js";
+import { Icon } from "../components/ui";
 
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
-import { Input } from '../components/ui/Input';
-import { login, logout, signup } from '../lib/auth';
-import { currentUserQuery } from '../lib/queries';
-
-export const Route = createFileRoute('/')({
-  head: () => ({ meta: [{ title: 'Sign in - Server List' }] }),
-  component: AuthPage,
+export const Route = createFileRoute("/")({
+  component: RouteComponent,
 });
 
-type AuthMode = 'login' | 'signup';
+const interests = [
+  {
+    title: "Games",
+    description: "Find a squad, guild, or fandom for the games you love.",
+  },
+  {
+    title: "Creative",
+    description: "Meet artists, makers, and people building something new.",
+  },
+  {
+    title: "Music",
+    description: "Share what you listen to and discover what comes next.",
+  },
+  {
+    title: "Just chatting",
+    description: "Find a welcoming place to talk, learn, and hang out.",
+  },
+];
 
-function AuthPage() {
-  const queryClient = useQueryClient();
-  const currentUser = useQuery(currentUserQuery);
-  const [mode, setMode] = createSignal<AuthMode>('login');
-  const [formError, setFormError] = createSignal('');
-  const [notice, setNotice] = createSignal('');
-
-  const loginAction = useMutation(() => ({
-    mutationFn: login,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['current-user'] }),
-  }));
-
-  const signupAction = useMutation(() => ({
-    mutationFn: signup,
-    onSuccess: () => {
-      setMode('login');
-      setNotice('Account created. Sign in with your new credentials.');
-    },
-  }));
-
-  const logoutAction = useMutation(() => ({
-    mutationFn: logout,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['current-user'] }),
-  }));
-
-  function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
-    event.preventDefault();
-    setFormError('');
-    setNotice('');
-
-    const formData = new FormData(event.currentTarget);
-    const email = String(formData.get('email') ?? '').trim();
-    const password = String(formData.get('password') ?? '');
-
-    if (mode() === 'signup') {
-      if (password !== formData.get('confirm-password')) {
-        setFormError('Passwords do not match.');
-        return;
-      }
-      signupAction.mutate({ email, password });
-      return;
-    }
-
-    loginAction.mutate({ email, password });
-  }
-
-  const isPending = () =>
-    loginAction.isPending || signupAction.isPending || logoutAction.isPending;
-
-  const actionError = () =>
-    formError() || loginAction.error?.message || signupAction.error?.message || '';
-
-  function switchMode(nextMode: AuthMode) {
-    loginAction.reset();
-    signupAction.reset();
-    setMode(nextMode);
-    setFormError('');
-    setNotice('');
-  }
-
+function RouteComponent() {
   return (
-    <main class="auth-page">
-      <div class="auth-layout">
-        <section class="auth-intro" aria-labelledby="welcome-heading">
-          <h1 id="welcome-heading">Discover your perfect community.</h1>
-          <p class="auth-description">
-            Join 0 other people who are already using Server List to find and share their servers.
-          </p>
-        </section>
-
-        <Card class="auth-card grid gp-5">
-          <Show
-            when={currentUser.data}
-            fallback={
-              <Show
-                when={!currentUser.isPending}
-                fallback={
-                  <p class="auth-loading" role="status">
-                    Validating session…
-                  </p>
-                }
-              >
-                <div class="auth-card__header">
-                  <h2>{mode() === 'login' ? 'Sign in' : 'Create your account'}</h2>
-                  <p class="auth-card__description">Enter your details to continue</p>
-                </div>
-
-                <Show when={currentUser.error}>
-                  <p class="auth-error" role="alert">
-                    {currentUser.error?.message ?? 'We could not check your session.'}
-                  </p>
-                </Show>
-                <div class="auth-tabs" role="group" aria-label="Account action">
-                  <button
-                    class={[
-                      'auth-tabs__tab',
-                      { 'auth-tabs__tab--active': mode() === 'login' },
-                    ]}
-                    type="button"
-                    aria-pressed={mode() === 'login' ? 'true' : 'false'}
-                    onClick={() => switchMode('login')}
-                  >
-                    Sign in
-                  </button>
-                  <button
-                    class={[
-                      'auth-tabs__tab',
-                      { 'auth-tabs__tab--active': mode() === 'signup' },
-                    ]}
-                    type="button"
-                    aria-pressed={mode() === 'signup' ? 'true' : 'false'}
-                    onClick={() => switchMode('signup')}
-                  >
-                    Create account
-                  </button>
-                </div>
-
-                <Show when={notice()}>
-                  <p class="auth-notice" role="status">
-                    {notice()}
-                  </p>
-                </Show>
-                <Show when={actionError()}>
-                  <p class="auth-error" role="alert">
-                    {actionError()}
-                  </p>
-                </Show>
-
-                <form class="auth-form grid gp-4" onSubmit={submit}>
-                  <Input
-                    label="Email"
-                    name="email"
-                    type="email"
-                    autocomplete="email"
-                    required
-                    disabled={isPending()}
-                  />
-                  <Input
-                    label="Password"
-                    name="password"
-                    type="password"
-                    placeholder="At least 8 characters"
-                    autocomplete={mode() === 'login' ? 'current-password' : 'new-password'}
-                    minlength={8}
-                    required
-                    disabled={isPending()}
-                  />
-                  <Show when={mode() === 'signup'}>
-                    <Input
-                      label="Confirm password"
-                      name="confirm-password"
-                      type="password"
-                      autocomplete="new-password"
-                      minlength={8}
-                      required
-                      disabled={isPending()}
-                    />
-                  </Show>
-                  <Button
-                    class="auth-submit"
-                    type="submit"
-                    size="lg"
-                    loading={isPending()}
-                  >
-                    {mode() === 'login' ? 'Sign in' : 'Create account'}
-                  </Button>
-                </form>
-              </Show>
-            }
+    <main class="mx-auto w-full max-w-7xl sm:px-8 lg:py-12">
+      <section
+        aria-labelledby="landing-heading"
+        class="grid items-center gap-8 rounded-[3rem] border border-border shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:gap-12 overflow-hidden"
+      >
+        <div class="flex flex-col items-start gap-6 sm:p-8 lg:p-16">
+          {/* <p class="text-xs font-bold tracking-[0.18em] uppercase">
+            Hey, we just launched!
+          </p> */}
+          <h1
+            class="tracking-tight text-ink-strong"
           >
-            {(user) => (
-              <section
-                class="auth-signed-in grid gp-4"
-                aria-labelledby="signed-in-heading"
+            Find or list your game server today.
+          </h1>
+          <p class="max-w-2xl text-lg leading-relaxed text-ink-muted">
+            Browse and discover hundreds of game servers and communities, or list your own server to reach new members.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              class="inline-flex h-12 items-center gap-3 rounded-md bg-accent px-6 text-base font-semibold text-background transition-colors hover:bg-accent-hover"
+              to="/discover"
+            >
+              Explore communities
+              <Icon class="text-sm" icon="arrow-right" />
+            </Link>
+            <Link
+              class="inline-flex h-12 items-center rounded-md border border-border bg-transparent px-6 text-base font-semibold text-ink-strong transition-colors hover:bg-surface-muted"
+              to="/auth"
+            >
+              List your server
+            </Link>
+          </div>
+        </div>
+
+        <div>
+          <img
+            class="h-full w-full object-cover"
+            src="/Group 1.png"
+            alt=""
+          />
+       
+        </div>
+      </section>
+
+      <section aria-labelledby="interests-heading" class="mt-16" id="interests">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2
+              class="text-2xl font-semibold tracking-tight text-ink-strong sm:text-3xl"
+              id="interests-heading"
+            >
+              Explore by interest
+            </h2>
+            <p class="mt-2 text-base text-ink-muted">
+              Start with something you already love.
+            </p>
+          </div>
+          <Link
+            class="inline-flex items-center gap-2 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
+            to="/discover"
+          >
+            Browse all servers
+            <Icon class="text-xs" icon="arrow-right" />
+          </Link>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <For each={interests}>
+            {(interest, index) => (
+              <Link
+                class="group flex min-h-48 flex-col justify-between rounded-lg border border-border bg-surface p-6 transition-colors hover:border-accent/60 hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                to="/discover"
               >
-                <h2 id="signed-in-heading">Hi {user().email.split('@')[0]}</h2>
-                <p class="auth-card__description">Sesh ID: {user().id}</p>
-                <Show when={logoutAction.error}>
-                  <p class="auth-error" role="alert">
-                    {logoutAction.error?.message}
-                  </p>
-                </Show>
-                <Button
-                  class="auth-submit"
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  loading={logoutAction.isPending}
-                  onClick={() => logoutAction.mutate()}
-                >
-                  Sign out
-                </Button>
-              </section>
+                <span class="flex size-10 items-center justify-center rounded-md bg-accent/10 text-sm font-bold text-accent">
+                  0{index() + 1}
+                </span>
+                <span class="mt-8">
+                  <span class="mb-2 flex items-center justify-between text-lg font-semibold text-ink-strong">
+                    {interest.title}
+                    <Icon
+                      class="text-sm text-ink-muted transition-colors group-hover:text-accent"
+                      icon="arrow-right"
+                    />
+                  </span>
+                  <span class="block text-sm leading-relaxed text-ink-muted">
+                    {interest.description}
+                  </span>
+                </span>
+              </Link>
             )}
-          </Show>
-        </Card>
-      </div>
+          </For>
+        </div>
+      </section>
     </main>
   );
 }

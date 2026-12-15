@@ -7,7 +7,10 @@ export const Card: Component<CardProps> = (props) => {
   return (
     <div
       {...cardProps}
-      class={["ui-card", props.class]}
+      class={[
+        "rounded-lg border border-border bg-surface",
+        props.class,
+      ]}
     >
       {props.children}
     </div>

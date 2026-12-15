@@ -1,4 +1,5 @@
-import { createUniqueId, splitProps, type Component, type JSX } from "solid-js";
+import { For, createUniqueId, omit, type Component } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type SelectOption = { label: string; value: string };
 export type SelectProps = Omit<
@@ -7,37 +8,44 @@ export type SelectProps = Omit<
 > & { label: string; options: SelectOption[]; hint?: string; error?: string };
 
 export const Select: Component<SelectProps> = (props) => {
-  const [local, selectProps] = splitProps(props, [
+  const selectProps = omit(
+    props,
     "label",
     "options",
     "hint",
     "error",
     "id",
     "class",
-  ]);
+  );
   const generatedId = createUniqueId();
-  const selectId = () => local.id ?? `select-${generatedId}`;
+  const selectId = () => props.id ?? `select-${generatedId}`;
   const messageId = () => `${selectId()}-message`;
   return (
-    <label class="ui-select-field" for={selectId()}>
-      <span class="ui-input-label">{local.label}</span>
+    <label class="grid gap-2" for={selectId()}>
+      <span class="text-[0.8rem] text-ink-strong">{props.label}</span>
       <select
         {...selectProps}
         id={selectId()}
-        class={`ui-select${local.class ? ` ${local.class}` : ""}`}
-        aria-invalid={local.error ? "true" : undefined}
-        aria-describedby={local.hint || local.error ? messageId() : undefined}
+        class={[
+          "min-h-8 max-h-8 w-full rounded-md border border-border bg-surface px-3 py-2 text-[0.85rem] text-ink-strong transition-[border-color,box-shadow] duration-[160ms] ease-[ease] enabled:hover:border-border-strong focus-visible:border-border-strong focus-visible:outline-none",
+          props.class,
+        ]}
+        aria-invalid={props.error ? "true" : undefined}
+        aria-describedby={props.hint || props.error ? messageId() : undefined}
       >
-        {local.options.map((option) => (
-          <option value={option.value}>{option.label}</option>
-        ))}
+        <For each={props.options} keyed>
+          {(option) => <option value={option.value}>{option.label}</option>}
+        </For>
       </select>
-      {(local.hint || local.error) && (
+      {(props.hint || props.error) && (
         <p
           id={messageId()}
-          class={`ui-input-message${local.error ? " ui-input-message--error" : ""}`}
+          class={[
+            "m-0 text-[0.75rem] text-ink-muted",
+            { "text-danger": !!props.error },
+          ]}
         >
-          {local.error ?? local.hint}
+          {props.error ?? props.hint}
         </p>
       )}
     </label>

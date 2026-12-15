@@ -16,13 +16,13 @@ Single-flight crosses all three — through public seams only. No package here p
 
 Every read is declared once in `src/lib/queries.ts` as `queryOptions` wrapping a Solid server function. Route loaders are **non-blocking prefetch hints** — `void queryClient.prefetchQuery(...)` starts the fetch as navigation (or hover) begins without holding navigation on it; components read with `useQuery` and suspend at the read point. The `QueryClient` rides the router context (`src/router.tsx`), which is the idiomatic TanStack pairing.
 
-Mutations are Solid server functions through TanStack's `useMutation`. One gotcha the routes call out: `mutationFn` is invoked with `(variables, context)`, and a server function forwards every argument into the RPC — wrap it in an arrow (`mutationFn: (fd: FormData) => renameUser(fd)`) so only your argument crosses the wire.
+Mutations are Solid server functions through TanStack's `useMutation`. One gotcha: `mutationFn` is invoked with `(variables, context)`, and a server function forwards every argument into the RPC — wrap it in an arrow so only the intended argument crosses the wire.
 
 ## Single-flight mutations on a foreign router
 
 The capstone. When a mutation fires, the client transport asks the server to fold refreshed data into the **same response**. The client opt-in is solid-query's own: `QueryClientProvider` subscribes its named flight-data source (`"sq"`) while mounted, and hydrates the cache from whatever payloads come back, with no hand-rolled consumer. On the server, `src/server-config.ts` (wired via `serverFunctions.serverSetup`) registers the matching producer with `registerFlightDataSource`: solid-router's `loadFlightTarget` builds a fresh TanStack router + QueryClient for the page the browser is on, with the mutation's cookie effects already folded in, and runs its loaders; solid-query's `dehydrateSettled` awaits the in-flight fetches and ships the dehydrated cache as the payload.
 
-The payload **is a dehydrated QueryClient**, so consuming it is TanStack's own `hydrate`: the entries land in the cache, every `useQuery` on those keys updates, and no `invalidateQueries` refetch happens anywhere. Watch the network tab while renaming a user: exactly one `POST /_server/data/<id>` (scripted calls have their own address under the endpoint), and both the detail heading and the user list in the parent layout update from that one response.
+The payload **is a dehydrated QueryClient**, so consuming it is TanStack's own `hydrate`: the entries land in the cache, every `useQuery` on those keys updates, and no `invalidateQueries` refetch happens anywhere. After a mutation, refreshed query data arrives in the same response, so every component observing those query keys updates together.
 
 The seams that make this work are all public, on both sides: `registerFlightDataSource(id, hook)` hands the producer a pre-digested outcome (target URL, folded cookie headers) and takes back an opaque payload keyed by source — multiple integrations can contribute additively without competing for one hook — and TanStack's `dehydrate`/`hydrate` pair is its own documented serialization surface. The whole registration is ~15 lines of composition; every moving part ships in the packages. The no-JS fallback is the same machinery minus the envelope: forms also carry the server function's URL as their `action` (`src/lib/form-action.ts`), so a plain form POST runs the mutation and answers `303 See Other` back to the page, which re-renders server-side with fresh data.
 
@@ -42,10 +42,10 @@ One boundary, stated honestly: TanStack also ships a router-owned SSR protocol (
 
 These are `fullstack`'s pillars, unchanged — its README teaches each in depth:
 
-- **Sessions**: `src/server/session.ts` composes signed cookies from `@remix-run/cookie` over the request event; `login`/`logout` write it, `getCurrentUser` reads it, `renameUser` is authorized against it server-side. The 9-test suite came along too.
+- **Sessions**: `src/server/session.ts` composes signed cookies from `@remix-run/cookie` over the request event; `login`/`logout` write it and `getCurrentUser` reads it. The 9-test suite came along too.
 - **Typed env**: `env.ts` declares the schema; `virtual:solid-env/server` reads `process.env` at boot (that's where `SESSION_SECRET` comes from), `virtual:solid-env/client` is baked at build time. Copy `.env.example` to `.env` to get started.
-- **API routes**: uppercase method exports under `src/api` (try `GET /api/users`), dispatched by the middleware chain. They live outside `src/routes` — that directory belongs to TanStack — so `fileRoutes` in `vite.config.ts` scans `src/api` and mounts it under `/api` with a two-line `toPath`.
-- **Server-only modules**: `src/server/db.ts` imports the `server-only` marker, so any path pulling it into the client bundle fails the build naming the importer. (Vite's dependency scanner can print exactly that error on a cold `npm run dev` start — the scanner walks imports before the `'use server'` transform runs. It skips pre-bundling and dev proceeds normally; the build-time guard is unaffected.)
+- **API routes**: uppercase method exports under `src/api` are dispatched by the middleware chain. They live outside `src/routes` — that directory belongs to TanStack — so `fileRoutes` in `vite.config.ts` scans `src/api` and mounts them under `/api` with a two-line `toPath`.
+- **Server-only modules**: imports from `virtual:solid-env/server` are restricted to server code, so pulling a server-only module into the client bundle fails the build and identifies the importer.
 
 ## Testing
 

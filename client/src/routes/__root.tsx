@@ -7,6 +7,8 @@ import {
 
 import type { RouterContext } from '../router';
 
+import Navbar  from '../components/Navbar';
+
 // The root route: the site-wide layout every route renders inside, plus the
 // not-found boundary. Declaring the RouterContext type here is what types
 // `context` in every loader below. <HeadContent /> renders whatever the
@@ -16,9 +18,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => (
     <>
       <HeadContent />
-      <nav class="site-nav">
-        <Link to="/">Home</Link>
-      </nav>
+      <Navbar/>
       <Outlet />
     </>
   ),
@@ -26,11 +26,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     <main>
       <h1>Page Not Found</h1>
       <p>
-        Visit{' '}
-        <a href="https://docs.solidjs.com" target="_blank" rel="noreferrer">
-          docs.solidjs.com
-        </a>{' '}
-        to learn how to build Solid apps.
+        The page you requested does not exist. You can return to the{' '}
+        <Link to="/">home page</Link>.
       </p>
     </main>
   ),

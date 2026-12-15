@@ -6,13 +6,6 @@ import { QueryClient, queryOptions } from '@tanstack/solid-query';
 
 import { flightGateSkips } from './flight';
 import { getCurrentUser } from './auth';
-import { getUser, getUsers } from './users';
-
-export const usersQuery = () =>
-  queryOptions({ queryKey: ['users'], queryFn: () => getUsers() });
-
-export const userQuery = (id: string) =>
-  queryOptions({ queryKey: ['users', id], queryFn: () => getUser(id) });
 
 // The backend owns the session cookie, so this query runs in the browser
 // after hydration and uses the same-origin API proxy.

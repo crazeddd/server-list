@@ -2,12 +2,12 @@ import {
   Show,
   createEffect,
   createUniqueId,
+  omit,
   onCleanup,
-  splitProps,
   type Component,
   type ParentProps,
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Portal } from "@solidjs/web";
 import { Icon } from "./Icon";
 
 export type ModalProps = ParentProps<{
@@ -19,56 +19,62 @@ export type ModalProps = ParentProps<{
 }>;
 
 export const Modal: Component<ModalProps> = (props) => {
-  const [local, modalProps] = splitProps(props, [
+  const modalProps = omit(props,
     "open",
     "title",
     "onClose",
     "children",
     "class",
     "closeOnOverlayClick",
-  ]);
+  );
   const titleId = createUniqueId();
-  createEffect(() => {
-    if (!local.open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") local.onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => document.removeEventListener("keydown", handleKeyDown));
-  });
+  createEffect(
+    () => props.open,
+    (open) => {
+      if (!open) return;
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") props.onClose();
+      };
+      document.addEventListener("keydown", handleKeyDown);
+      onCleanup(() => document.removeEventListener("keydown", handleKeyDown));
+    },
+  );
   return (
-    <Show when={local.open}>
+    <Show when={props.open}>
       <Portal>
         <div
-          class="ui-modal"
+          class="fixed inset-0 z-[1000] grid place-items-center bg-[rgba(0,0,0,0.65)] p-4"
           role="presentation"
           onClick={(event) => {
             if (
               event.target === event.currentTarget &&
-              local.closeOnOverlayClick !== false
+              props.closeOnOverlayClick !== false
             )
-              local.onClose();
+              props.onClose();
           }}
         >
           <section
             {...modalProps}
-            class={`ui-modal__content${local.class ? ` ${local.class}` : ""}`}
+            class={[
+              "max-h-[calc(100svh_-_var(--spacing-6))] w-[min(100%,600px)] overflow-auto rounded-lg border border-border bg-surface shadow-[var(--shadow-card)]",
+              props.class,
+            ]}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
           >
-            <header class="ui-modal__header">
-              <h2 id={titleId}>{local.title}</h2>
+            <header class="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+              <h2 class="text-[1.25rem]" id={titleId}>{props.title}</h2>
               <button
-                class="ui-modal__close"
+                class="cursor-pointer border-0 bg-transparent p-0 text-base leading-none text-ink-muted hover:text-ink-strong"
                 type="button"
                 aria-label="Close dialog"
-                onClick={local.onClose}
+                onClick={props.onClose}
               >
                 <Icon icon="xmark" size="lg" />
               </button>
             </header>
-            <div class="ui-modal__body">{local.children}</div>
+            <div class="flex flex-col gap-4 p-6">{props.children}</div>
           </section>
         </div>
       </Portal>

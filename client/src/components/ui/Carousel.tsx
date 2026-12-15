@@ -1,10 +1,9 @@
 import {
   createSignal,
   For,
-  splitProps,
   type Component,
-  type JSX,
 } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 
 export type CarouselProps = {
@@ -15,49 +14,48 @@ export type CarouselProps = {
 };
 
 export const Carousel: Component<CarouselProps> = (props) => {
-  const [local] = splitProps(props, ["items", "ariaLabel", "class", "loop"]);
   const [index, setIndex] = createSignal(0);
-  const lastIndex = () => Math.max(local.items.length - 1, 0);
+  const lastIndex = () => Math.max(props.items.length - 1, 0);
   const previous = () =>
     setIndex((value) =>
-      value === 0 ? (local.loop ? lastIndex() : 0) : value - 1,
+      value === 0 ? (props.loop ? lastIndex() : 0) : value - 1,
     );
   const next = () =>
     setIndex((value) =>
-      value === lastIndex() ? (local.loop ? 0 : value) : value + 1,
+      value === lastIndex() ? (props.loop ? 0 : value) : value + 1,
     );
   return (
     <div
-      class={`ui-carousel${local.class ? ` ${local.class}` : ""}`}
-      aria-label={local.ariaLabel ?? "Carousel"}
+      class={["relative h-full w-full", props.class]}
+      aria-label={props.ariaLabel ?? "Carousel"}
     >
-      <div class="ui-carousel__viewport">
-        <For each={local.items}>
+      <div class="w-full overflow-hidden">
+        <For each={props.items}>
           {(item, itemIndex) => (
-            <div class="ui-carousel__item" hidden={itemIndex() !== index()}>
+            <div class="min-h-32 w-full" hidden={itemIndex() !== index()}>
               {item}
             </div>
           )}
         </For>
       </div>
-      <div class="ui-carousel__controls">
+      <div class="mt-3 flex w-full items-center justify-center gap-3 text-[0.8rem] text-ink-muted">
         <button
           type="button"
-          class="ui-carousel__button"
+          class="inline-flex h-8 min-w-8 cursor-pointer items-center rounded-md border border-border bg-surface p-2 text-ink disabled:cursor-not-allowed disabled:opacity-[0.45]"
           onClick={previous}
-          disabled={!local.loop && index() === 0}
+          disabled={!props.loop && index() === 0}
           aria-label="Previous slide"
         >
           <Icon icon="chevron-left" />
         </button>
-        <span class="ui-carousel__counter">
-          {index() + 1} / {local.items.length}
+        <span class="inline-flex max-h-8 items-center gap-2 rounded-md border border-border bg-surface p-2 text-ink-muted">
+          {index() + 1} / {props.items.length}
         </span>
         <button
           type="button"
-          class="ui-carousel__button"
+          class="inline-flex h-8 min-w-8 cursor-pointer items-center rounded-md border border-border bg-surface p-2 text-ink disabled:cursor-not-allowed disabled:opacity-[0.45]"
           onClick={next}
-          disabled={!local.loop && index() === lastIndex()}
+          disabled={!props.loop && index() === lastIndex()}
           aria-label="Next slide"
         >
           <Icon icon="chevron-right" />

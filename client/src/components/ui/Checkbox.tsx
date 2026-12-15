@@ -1,4 +1,5 @@
-import { splitProps, type Component, type JSX } from "solid-js";
+import { omit, type Component } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { Icon } from "./Icon";
 
 export type CheckboxProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
@@ -6,18 +7,24 @@ export type CheckboxProps = JSX.InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export const Checkbox: Component<CheckboxProps> = (props) => {
-  const [local, inputProps] = splitProps(props, ["label", "class"]);
+  const inputProps = omit(props, "label", "class");
   return (
-    <label class="ui-checkbox">
+    <label class="inline-flex cursor-pointer items-center gap-2 text-[0.85rem] text-ink">
       <input
         {...inputProps}
-        class={`ui-checkbox__control${local.class ? ` ${local.class}` : ""}`}
+        class={["peer sr-only", props.class]}
         type="checkbox"
       />
-      <span class="ui-checkbox__box" aria-hidden="true">
-        <Icon icon="check" />
+      <span
+        class="grid size-5 flex-none place-items-center rounded-sm border border-border-strong bg-transparent peer-checked:border-safe peer-checked:bg-safe peer-checked:[&>span]:opacity-100 peer-focus-visible:outline-[3px] peer-focus-visible:outline-accent/45 peer-focus-visible:outline-offset-2"
+        aria-hidden="true"
+      >
+        <Icon
+          class="text-[0.65rem] text-[#071b12] opacity-0"
+          icon="check"
+        />
       </span>
-      <span>{local.label}</span>
+      <span>{props.label}</span>
     </label>
   );
 };

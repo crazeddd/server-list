@@ -1,33 +1,14 @@
-// Signed cookie sessions: `@remix-run/cookie` (signed HMAC-SHA256 on pure
-// WebCrypto — node/deno/bun/workerd — with secret rotation built in)
-// composed over @solidjs/web's request event. There is no Solid session API
-// on purpose: cookies are a web standard, so sessions compose from a
-// standard cookie library instead of a framework opinion.
-//
-// Reads come off `event.request`; writes append to the `event.response`
-// stub and ride whatever response leaves, thrown redirects included (the
-// set-session-then-`throw redirect()` login flow works by construction).
-//
-// Signed, NOT encrypted: the payload is tamper-proof but client-readable.
-// Never put secrets in it. (The virtual:solid-env/server import is also the
-// server-only boundary: pulling this module into client code fails the
-// build, naming the importer.)
 import { getRequestEvent } from '@solidjs/web';
 import type { RequestEvent, ResponseStub } from '@solidjs/web';
 import { createCookie } from '@remix-run/cookie';
 import { env } from 'virtual:solid-env/server';
 
-/** Augment with whatever the app stores; keep it small (cookies cap at ~4KB). */
 export interface SessionData {
   userId?: string;
 }
 
-const MAX_AGE = 60 * 60 * 24 * 7; // seconds — drives cookie Max-Age AND the enforced expiry
+const MAX_AGE = 60 * 60 * 24 * 7; 
 
-// Rotation: SESSION_SECRET is comma-separated, newest first — the first
-// entry signs, every entry verifies. To rotate, prepend the new secret
-// (`SESSION_SECRET="new,old"`) and drop the old one after a MAX_AGE
-// window. Dropping every old secret logs every outstanding session out.
 const secrets = (env.SESSION_SECRET ?? '')
   .split(',')
   .map((s) => s.trim())
