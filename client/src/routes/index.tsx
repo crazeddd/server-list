@@ -54,7 +54,7 @@ function RouteComponent() {
             </Link>
             <Link
               class="inline-flex h-12 items-center rounded-md border border-border bg-transparent px-6 text-base font-semibold text-ink-strong transition-colors hover:bg-surface-muted"
-              to="/auth"
+              to="/servers/new"
             >
               List your server
             </Link>

@@ -1,6 +1,7 @@
 export interface AuthUser {
   id: string;
   email: string;
+  role: 'user' | 'admin';
 }
 
 export class AuthError extends Error {

@@ -24,4 +24,5 @@ pub struct UserAuth {
 pub struct AuthenticatedUser {
     pub id: Uuid,
     pub email: String,
+    pub role: String,
 }

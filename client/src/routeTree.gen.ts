@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as ServersNewRouteImport } from './routes/servers/new'
+import { Route as ServersServerIdEditRouteImport } from './routes/servers/$serverId/edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,60 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/auth/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServersNewRoute = ServersNewRouteImport.update({
+  id: '/servers/new',
+  path: '/servers/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServersServerIdEditRoute = ServersServerIdEditRouteImport.update({
+  id: '/servers/$serverId/edit',
+  path: '/servers/$serverId/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
+  '/servers/new': typeof ServersNewRoute
   '/auth/': typeof AuthIndexRoute
+  '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
+  '/servers/new': typeof ServersNewRoute
   '/auth': typeof AuthIndexRoute
+  '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
+  '/servers/new': typeof ServersNewRoute
   '/auth/': typeof AuthIndexRoute
+  '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/discover' | '/auth/'
+  fullPaths:
+    '/' | '/discover' | '/servers/new' | '/auth/' | '/servers/$serverId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/discover' | '/auth'
-  id: '__root__' | '/' | '/discover' | '/auth/'
+  to: '/' | '/discover' | '/servers/new' | '/auth' | '/servers/$serverId/edit'
+  id:
+    | '__root__'
+    | '/'
+    | '/discover'
+    | '/servers/new'
+    | '/auth/'
+    | '/servers/$serverId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DiscoverRoute: typeof DiscoverRoute
+  ServersNewRoute: typeof ServersNewRoute
   AuthIndexRoute: typeof AuthIndexRoute
+  ServersServerIdEditRoute: typeof ServersServerIdEditRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -82,13 +109,29 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/servers/new': {
+      id: '/servers/new'
+      path: '/servers/new'
+      fullPath: '/servers/new'
+      preLoaderRoute: typeof ServersNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servers/$serverId/edit': {
+      id: '/servers/$serverId/edit'
+      path: '/servers/$serverId/edit'
+      fullPath: '/servers/$serverId/edit'
+      preLoaderRoute: typeof ServersServerIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DiscoverRoute: DiscoverRoute,
+  ServersNewRoute: ServersNewRoute,
   AuthIndexRoute: AuthIndexRoute,
+  ServersServerIdEditRoute: ServersServerIdEditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -47,7 +47,7 @@ pub async fn current_user(db: &PgPool, session: &Session) -> Result<Authenticate
         .map_err(|error| internal("failed to read session user", error))?
         .ok_or(AuthError::Unauthorized)?;
 
-    sqlx::query_as::<_, AuthenticatedUser>("SELECT id, email FROM users WHERE id = $1")
+    sqlx::query_as::<_, AuthenticatedUser>("SELECT id, email, role FROM users WHERE id = $1")
         .bind(user_id)
         .fetch_optional(db)
         .await

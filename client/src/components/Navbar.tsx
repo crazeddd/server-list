@@ -27,7 +27,7 @@ export default function Navbar() {
         <div class="flex items-center gap-2 sm:gap-3">
           <Link
             class="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-ink-strong transition-colors hover:bg-surface-muted sm:px-4"
-            to="/auth"
+            to="/servers/new"
           >
             <span aria-hidden="true">+</span>
             <span class="sm:hidden">Add</span>

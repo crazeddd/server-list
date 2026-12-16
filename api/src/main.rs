@@ -7,12 +7,14 @@ mod config;
 mod db;
 mod modules {
     pub mod auth;
+    pub mod servers;
 }
 mod state;
 
 use config::Config;
 use db::{connect, seed};
 use modules::auth::{routes::routes as auth_routes, service::create_session_layer};
+use modules::servers::{monitor::start_monitor, routes::routes as server_routes};
 use state::AppState;
 
 #[derive(Serialize)]
@@ -34,6 +36,7 @@ async fn main() -> Result<()> {
     let config = Config::load()?;
     let db = connect(&config.database_url).await?;
     seed(&db).await?;
+    start_monitor(db.clone());
 
     let session_layer = create_session_layer(&config.redis_url, config.production)
         .await
@@ -43,6 +46,7 @@ async fn main() -> Result<()> {
     let app = Router::new()
         .route("/api/v1/health", get(health))
         .nest("/api/v1/auth", auth_routes())
+        .nest("/api/v1/servers", server_routes())
         .layer(session_layer)
         .with_state(state);
 
