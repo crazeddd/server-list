@@ -1,7 +1,8 @@
 use anyhow::{Context, Result};
-use axum::{Json, Router, routing::get};
+use axum::{Json, Router, http::Request, routing::get};
 use serde::Serialize;
 use tokio::net::TcpListener;
+use tower_http::trace::TraceLayer;
 
 mod config;
 mod db;
@@ -48,6 +49,15 @@ async fn main() -> Result<()> {
         .nest("/api/v1/auth", auth_routes())
         .nest("/api/v1/servers", server_routes())
         .layer(session_layer)
+        .layer(
+            TraceLayer::new_for_http().make_span_with(|request: &Request<_>| {
+                tracing::info_span!(
+                    "http_request",
+                    method = %request.method(),
+                    path = %request.uri().path(),
+                )
+            }),
+        )
         .with_state(state);
 
     let listener = TcpListener::bind(format!("0.0.0.0:{}", config.port))

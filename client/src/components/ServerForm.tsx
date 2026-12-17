@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/solid-query';
 import { useNavigate } from '@tanstack/solid-router';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show, untrack } from 'solid-js';
 
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -9,30 +9,39 @@ import { Select } from './ui/Select';
 import { Textarea } from './ui/Textarea';
 import type { Server, ServerInput } from '../lib/servers';
 import { createServer, updateServer } from '../lib/servers';
-
-const regionOptions = [
-  { label: 'Not specified', value: '' },
-  { label: 'Africa', value: 'Africa' },
-  { label: 'Asia', value: 'Asia' },
-  { label: 'Europe', value: 'Europe' },
-  { label: 'Middle East', value: 'Middle East' },
-  { label: 'North America', value: 'North America' },
-  { label: 'Oceania', value: 'Oceania' },
-  { label: 'South America', value: 'South America' },
-];
+import { serverRegions } from '../lib/regions';
 
 export function ServerForm(props: { server?: Server }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [formError, setFormError] = createSignal('');
+  const initialServer = untrack(() => props.server);
+  const [links, setLinks] = createSignal(
+    initialServer?.links.map((link, id) => ({ ...link, id })) ?? [],
+  );
+  const [galleryUrls, setGalleryUrls] = createSignal(
+    initialServer?.gallery_urls.map((url, id) => ({ id, url })) ?? [],
+  );
+  const [serverCategory, setServerCategory] = createSignal(
+    initialServer?.minecraft_server_category ?? 'vanilla',
+  );
+  const [serverSoftware, setServerSoftware] = createSignal(
+    initialServer?.minecraft_server_software ?? 'vanilla',
+  );
+  let nextLinkId = initialServer?.links.length ?? 0;
+  let nextGalleryId = initialServer?.gallery_urls.length ?? 0;
   const saveAction = useMutation(() => ({
     mutationFn: (input: ServerInput) =>
       props.server
         ? updateServer(props.server.id, input)
         : createServer(input),
-    onSuccess: async () => {
+    onSuccess: async (server) => {
       await queryClient.invalidateQueries({ queryKey: ['servers'] });
-      await navigate({ to: '/discover' });
+      await queryClient.invalidateQueries({ queryKey: ['server', server.id] });
+      await navigate({
+        to: '/servers/$serverId',
+        params: { serverId: server.id },
+      });
     },
   }));
 
@@ -46,12 +55,34 @@ export function ServerForm(props: { server?: Server }) {
       return;
     }
 
+    const profileLinks = links()
+      .map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))
+      .filter((link) => link.label || link.url);
+    if (profileLinks.some((link) => !link.label || !link.url)) {
+      setFormError('Enter both a label and URL for each server link.');
+      return;
+    }
+    const versionMin = String(formData.get('minecraft_version_min') ?? '');
+    const versionMax = String(formData.get('minecraft_version_max') ?? '');
+    if (versionMax.trim() && !versionMin.trim()) {
+      setFormError('Enter a starting version before the through version.');
+      return;
+    }
+
     saveAction.mutate({
       name: String(formData.get('name') ?? ''),
       network: String(formData.get('network') ?? ''),
       port: rawPort,
       description: String(formData.get('description') ?? ''),
       banner_url: String(formData.get('banner_url') ?? ''),
+      links: profileLinks,
+      gallery_urls: galleryUrls()
+        .map(({ url }) => url.trim())
+        .filter(Boolean),
+      minecraft_version_min: versionMin,
+      minecraft_version_max: versionMax,
+      minecraft_server_category: serverCategory(),
+      minecraft_server_software: serverSoftware(),
       region: String(formData.get('region') ?? ''),
       tags: String(formData.get('tags') ?? '')
         .split(',')
@@ -110,13 +141,78 @@ export function ServerForm(props: { server?: Server }) {
           />
         </div>
         <Textarea
-          label="Description"
+          label="Full description"
           name="description"
-          maxlength={1000}
-          placeholder="Tell players what makes your server special."
+          maxlength={10000}
+          placeholder="Tell players about your community, rules, and what makes your server special. Use a new paragraph for each section."
           value={props.server?.description ?? ''}
           disabled={saveAction.isPending}
         />
+        <section class="grid gap-4 rounded-md border border-border p-4" aria-labelledby="minecraft-details-heading">
+          <div class="grid gap-1">
+            <h2 id="minecraft-details-heading" class="text-lg">Minecraft details</h2>
+            <p class="text-sm text-ink-muted">Help players find servers that support their version and play style.</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Version from"
+              name="minecraft_version_min"
+              maxlength={40}
+              placeholder="1.20.1"
+              hint="Enter one version for a single-version server, or a starting version for a range."
+              value={props.server?.minecraft_version_min ?? ''}
+              disabled={saveAction.isPending}
+            />
+            <Input
+              label="Through version (optional)"
+              name="minecraft_version_max"
+              maxlength={40}
+              placeholder="1.21.4"
+              hint="Leave blank if the server supports only the version above."
+              value={props.server?.minecraft_version_max ?? ''}
+              disabled={saveAction.isPending}
+            />
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <Select
+              label="Server category"
+              name="minecraft_server_category"
+              options={[
+                { label: 'Vanilla', value: 'vanilla' },
+                { label: 'Modded', value: 'modded' },
+              ]}
+              value={serverCategory()}
+              disabled={saveAction.isPending}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (value !== 'vanilla' && value !== 'modded') return;
+                const category = value;
+                setServerCategory(category);
+                setServerSoftware(category === 'vanilla' ? 'vanilla' : 'fabric');
+              }}
+            />
+            <Select
+              label="Server software"
+              options={
+                serverCategory() === 'vanilla'
+                  ? [{ label: 'Vanilla', value: 'vanilla' }]
+                  : [
+                      { label: 'Fabric', value: 'fabric' },
+                      { label: 'Forge', value: 'forge' },
+                      { label: 'Quilt', value: 'quilt' },
+                      { label: 'NeoForge', value: 'neoforge' },
+                      { label: 'Other', value: 'other' },
+                    ]
+              }
+              value={serverSoftware()}
+              disabled={saveAction.isPending}
+              onChange={(event) => {
+                const software = event.currentTarget.value;
+                if (isMinecraftSoftware(software)) setServerSoftware(software);
+              }}
+            />
+          </div>
+        </section>
         <Input
           label="Banner image or GIF URL"
           name="banner_url"
@@ -127,13 +223,150 @@ export function ServerForm(props: { server?: Server }) {
           value={props.server?.banner_url ?? ''}
           disabled={saveAction.isPending}
         />
+        <section class="grid gap-4 rounded-md border border-border p-4" aria-labelledby="server-links-heading">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="grid gap-1">
+              <h2 id="server-links-heading" class="text-lg">Community links</h2>
+              <p class="text-sm text-ink-muted">Add Discord, YouTube, or your website.</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saveAction.isPending || links().length >= 10}
+              onClick={() => {
+                setLinks((current) => [
+                  ...current,
+                  { id: nextLinkId++, label: '', url: '' },
+                ]);
+              }}
+            >
+              Add link
+            </Button>
+          </div>
+          <For each={links()}>
+            {(link, index) => (
+              <div class="grid gap-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto]">
+                <Input
+                  label="Label"
+                  aria-label={`Link ${index() + 1} label`}
+                  maxlength={40}
+                  placeholder="Discord"
+                  value={link.label}
+                  disabled={saveAction.isPending}
+                  onInput={(event) =>
+                    setLinks((current) =>
+                      current.map((item) =>
+                        item.id === link.id
+                          ? { ...item, label: event.currentTarget.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  label="URL"
+                  aria-label={`Link ${index() + 1} URL`}
+                  type="url"
+                  maxlength={2048}
+                  placeholder="https://example.com"
+                  value={link.url}
+                  disabled={saveAction.isPending}
+                  onInput={(event) =>
+                    setLinks((current) =>
+                      current.map((item) =>
+                        item.id === link.id
+                          ? { ...item, url: event.currentTarget.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Remove link ${index() + 1}`}
+                  disabled={saveAction.isPending}
+                  onClick={() =>
+                    setLinks((current) =>
+                      current.filter((item) => item.id !== link.id),
+                    )
+                  }
+                >
+                  Remove
+                </Button>
+              </div>
+            )}
+          </For>
+        </section>
+        <section class="grid gap-4 rounded-md border border-border p-4" aria-labelledby="gallery-heading">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="grid gap-1">
+              <h2 id="gallery-heading" class="text-lg">Gallery</h2>
+              <p class="text-sm text-ink-muted">Add up to 10 public image URLs.</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saveAction.isPending || galleryUrls().length >= 10}
+              onClick={() => {
+                setGalleryUrls((current) => [
+                  ...current,
+                  { id: nextGalleryId++, url: '' },
+                ]);
+              }}
+            >
+              Add image
+            </Button>
+          </div>
+          <For each={galleryUrls()}>
+            {(image, index) => (
+              <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                <Input
+                  label={`Image ${index() + 1} URL`}
+                  type="url"
+                  maxlength={2048}
+                  placeholder="https://example.com/screenshot.png"
+                  value={image.url}
+                  disabled={saveAction.isPending}
+                  onInput={(event) =>
+                    setGalleryUrls((current) =>
+                      current.map((item) =>
+                        item.id === image.id
+                          ? { ...item, url: event.currentTarget.value }
+                          : item,
+                      ),
+                    )
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`Remove image ${index() + 1}`}
+                  disabled={saveAction.isPending}
+                  onClick={() =>
+                    setGalleryUrls((current) =>
+                      current.filter((item) => item.id !== image.id),
+                    )
+                  }
+                >
+                  Remove
+                </Button>
+              </div>
+            )}
+          </For>
+        </section>
         <Select
           label="Region"
           name="region"
           options={[
-            ...regionOptions,
+            { label: 'Not specified', value: '' },
+            ...serverRegions,
             ...(props.server?.region &&
-            !regionOptions.some((option) => option.value === props.server?.region)
+            !serverRegions.some((option) => option.value === props.server?.region)
               ? [{ label: props.server.region, value: props.server.region }]
               : []),
           ]}
@@ -165,4 +398,17 @@ export function ServerForm(props: { server?: Server }) {
       </form>
     </Card>
   );
+}
+
+function isMinecraftSoftware(
+  value: string,
+): value is ServerInput['minecraft_server_software'] {
+  return [
+    'vanilla',
+    'fabric',
+    'forge',
+    'quilt',
+    'neoforge',
+    'other',
+  ].includes(value);
 }

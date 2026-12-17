@@ -19,27 +19,6 @@ services:
       - 6379:6379
     restart: unless-stopped
 
-  pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: pgadmin
-    ports:
-      - 80:80
-    restart: unless-stopped
-    environment:
-      PGADMIN_DEFAULT_EMAIL: user@domain.com
-      PGADMIN_DEFAULT_PASSWORD: SuperSecret
-      PGADMIN_DISABLE_POSTFIX: "1"
-      PGADMIN_CONFIG_MAIL_SERVER: "'mail.example.com'"
-      PGADMIN_CONFIG_MAIL_PORT: "587"
-      PGADMIN_CONFIG_MAIL_USE_TLS: "True"
-      PGADMIN_CONFIG_MAIL_USERNAME: "'smtp-user'"
-      PGADMIN_CONFIG_MAIL_PASSWORD: "'s3cret=value'"
-      PGADMIN_CONFIG_SECURITY_EMAIL_SENDER: "'pgadmin@example.com'"
-    volumes:
-      - pgadmin-data:/var/lib/pgadmin
-    depends_on:
-      - postgres
 
 volumes:
   postgres_data:
-  pgadmin-data:

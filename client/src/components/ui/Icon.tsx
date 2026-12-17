@@ -3,6 +3,7 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import {
   faArrowLeft,
   faArrowRight,
+  faArrowUpRightFromSquare,
   faCheck,
   faChevronDown,
   faChevronUp,
@@ -13,12 +14,14 @@ import {
   faCircleInfo,
   faXmark,
   faPlus,
+  faCopy,
 } from "@fortawesome/free-solid-svg-icons";
 import { For, type Component } from "solid-js";
 
 export type IconName =
   | "arrow-left"
   | "arrow-right"
+  | "arrow-up-right-from-square"
   | "check"
   | "chevron-down"
   | "chevron-up"
@@ -28,11 +31,13 @@ export type IconName =
   | "circle-exclamation"
   | "circle-check"
   | "circle-info"
-  | "plus";
+  | "plus"
+  | "copy";
 
 const icons: Record<IconName, IconDefinition> = {
   "arrow-left": faArrowLeft,
   "arrow-right": faArrowRight,
+  "arrow-up-right-from-square": faArrowUpRightFromSquare,
   check: faCheck,
   "chevron-down": faChevronDown,
   "chevron-up": faChevronUp,
@@ -43,6 +48,7 @@ const icons: Record<IconName, IconDefinition> = {
   "circle-check": faCircleCheck,
   "plus": faPlus,
   "circle-info": faCircleInfo,
+  copy: faCopy,
 };
 
 export type IconProps = {

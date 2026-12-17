@@ -10,8 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthIndexRouteImport } from './routes/auth/index'
+import { Route as DiscoverIndexRouteImport } from './routes/discover/index'
+import { Route as DiscoverMinecraftRouteImport } from './routes/discover/minecraft'
+import { Route as ServersServerIdRouteImport } from './routes/servers/$serverId'
 import { Route as ServersNewRouteImport } from './routes/servers/new'
 import { Route as ServersServerIdEditRouteImport } from './routes/servers/$serverId/edit'
 
@@ -20,14 +25,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DiscoverRoute = DiscoverRouteImport.update({
-  id: '/discover',
-  path: '/discover',
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthIndexRoute = AuthIndexRouteImport.update({
   id: '/auth/',
   path: '/auth/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverIndexRoute = DiscoverIndexRouteImport.update({
+  id: '/discover/',
+  path: '/discover/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverMinecraftRoute = DiscoverMinecraftRouteImport.update({
+  id: '/discover/minecraft',
+  path: '/discover/minecraft',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServersServerIdRoute = ServersServerIdRouteImport.update({
+  id: '/servers/$serverId',
+  path: '/servers/$serverId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServersNewRoute = ServersNewRouteImport.update({
@@ -36,54 +66,97 @@ const ServersNewRoute = ServersNewRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServersServerIdEditRoute = ServersServerIdEditRouteImport.update({
-  id: '/servers/$serverId/edit',
-  path: '/servers/$serverId/edit',
-  getParentRoute: () => rootRouteImport,
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => ServersServerIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/discover': typeof DiscoverRoute
+  '/account': typeof AccountRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/discover/minecraft': typeof DiscoverMinecraftRoute
+  '/servers/$serverId': typeof ServersServerIdRouteWithChildren
   '/servers/new': typeof ServersNewRoute
   '/auth/': typeof AuthIndexRoute
+  '/discover/': typeof DiscoverIndexRoute
   '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/discover': typeof DiscoverRoute
+  '/account': typeof AccountRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/discover/minecraft': typeof DiscoverMinecraftRoute
+  '/servers/$serverId': typeof ServersServerIdRouteWithChildren
   '/servers/new': typeof ServersNewRoute
   '/auth': typeof AuthIndexRoute
+  '/discover': typeof DiscoverIndexRoute
   '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/discover': typeof DiscoverRoute
+  '/account': typeof AccountRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
+  '/discover/minecraft': typeof DiscoverMinecraftRoute
+  '/servers/$serverId': typeof ServersServerIdRouteWithChildren
   '/servers/new': typeof ServersNewRoute
   '/auth/': typeof AuthIndexRoute
+  '/discover/': typeof DiscoverIndexRoute
   '/servers/$serverId/edit': typeof ServersServerIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/discover' | '/servers/new' | '/auth/' | '/servers/$serverId/edit'
+    | '/'
+    | '/account'
+    | '/privacy'
+    | '/terms'
+    | '/discover/minecraft'
+    | '/servers/$serverId'
+    | '/servers/new'
+    | '/auth/'
+    | '/discover/'
+    | '/servers/$serverId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/discover' | '/servers/new' | '/auth' | '/servers/$serverId/edit'
+  to:
+    | '/'
+    | '/account'
+    | '/privacy'
+    | '/terms'
+    | '/discover/minecraft'
+    | '/servers/$serverId'
+    | '/servers/new'
+    | '/auth'
+    | '/discover'
+    | '/servers/$serverId/edit'
   id:
     | '__root__'
     | '/'
-    | '/discover'
+    | '/account'
+    | '/privacy'
+    | '/terms'
+    | '/discover/minecraft'
+    | '/servers/$serverId'
     | '/servers/new'
     | '/auth/'
+    | '/discover/'
     | '/servers/$serverId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DiscoverRoute: typeof DiscoverRoute
+  AccountRoute: typeof AccountRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
+  DiscoverMinecraftRoute: typeof DiscoverMinecraftRoute
+  ServersServerIdRoute: typeof ServersServerIdRouteWithChildren
   ServersNewRoute: typeof ServersNewRoute
   AuthIndexRoute: typeof AuthIndexRoute
-  ServersServerIdEditRoute: typeof ServersServerIdEditRoute
+  DiscoverIndexRoute: typeof DiscoverIndexRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -95,11 +168,25 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/discover': {
-      id: '/discover'
-      path: '/discover'
-      fullPath: '/discover'
-      preLoaderRoute: typeof DiscoverRouteImport
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/': {
@@ -107,6 +194,27 @@ declare module '@tanstack/solid-router' {
       path: '/auth'
       fullPath: '/auth/'
       preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/': {
+      id: '/discover/'
+      path: '/discover'
+      fullPath: '/discover/'
+      preLoaderRoute: typeof DiscoverIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover/minecraft': {
+      id: '/discover/minecraft'
+      path: '/discover/minecraft'
+      fullPath: '/discover/minecraft'
+      preLoaderRoute: typeof DiscoverMinecraftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servers/$serverId': {
+      id: '/servers/$serverId'
+      path: '/servers/$serverId'
+      fullPath: '/servers/$serverId'
+      preLoaderRoute: typeof ServersServerIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/servers/new': {
@@ -118,20 +226,36 @@ declare module '@tanstack/solid-router' {
     }
     '/servers/$serverId/edit': {
       id: '/servers/$serverId/edit'
-      path: '/servers/$serverId/edit'
+      path: '/edit'
       fullPath: '/servers/$serverId/edit'
       preLoaderRoute: typeof ServersServerIdEditRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ServersServerIdRoute
     }
   }
 }
 
+interface ServersServerIdRouteChildren {
+  ServersServerIdEditRoute: typeof ServersServerIdEditRoute
+}
+
+const ServersServerIdRouteChildren: ServersServerIdRouteChildren = {
+  ServersServerIdEditRoute: ServersServerIdEditRoute,
+}
+
+const ServersServerIdRouteWithChildren = ServersServerIdRoute._addFileChildren(
+  ServersServerIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DiscoverRoute: DiscoverRoute,
+  AccountRoute: AccountRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
+  DiscoverMinecraftRoute: DiscoverMinecraftRoute,
+  ServersServerIdRoute: ServersServerIdRouteWithChildren,
   ServersNewRoute: ServersNewRoute,
   AuthIndexRoute: AuthIndexRoute,
-  ServersServerIdEditRoute: ServersServerIdEditRoute,
+  DiscoverIndexRoute: DiscoverIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

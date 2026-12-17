@@ -35,6 +35,12 @@ describe('backend server client', () => {
       port: 25565,
       description: '',
       banner_url: '',
+      links: [],
+      gallery_urls: [],
+      minecraft_version_min: '',
+      minecraft_version_max: '',
+      minecraft_server_category: 'vanilla',
+      minecraft_server_software: 'vanilla',
       region: '',
       tags: [],
     });
@@ -56,6 +62,20 @@ describe('backend server client', () => {
     await expect(getServer('server-123')).resolves.toMatchObject({ id: 'server-123' });
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/v1/servers/server-123',
+      expect.objectContaining({ credentials: 'same-origin' }),
+    );
+  });
+
+  test('sends Minecraft discovery filters to the server list endpoint', async () => {
+    await listServers({
+      version: '1.20.1',
+      category: 'modded',
+      software: 'fabric',
+      game: 'minecraft_java',
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/servers?version=1.20.1&category=modded&software=fabric&game=minecraft_java',
       expect.objectContaining({ credentials: 'same-origin' }),
     );
   });

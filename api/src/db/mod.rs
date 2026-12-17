@@ -58,13 +58,18 @@ pub async fn seed(db: &PgPool) -> Result<()> {
             port INTEGER NOT NULL DEFAULT 25565,
             description TEXT NOT NULL DEFAULT '',
             banner_url TEXT NOT NULL DEFAULT '',
+            links JSONB NOT NULL DEFAULT '[]'::jsonb,
+            gallery_urls TEXT[] NOT NULL DEFAULT '{}',
+            minecraft_version_min TEXT NOT NULL DEFAULT '',
+            minecraft_version_max TEXT NOT NULL DEFAULT '',
+            minecraft_server_category TEXT NOT NULL DEFAULT 'vanilla',
+            minecraft_server_software TEXT NOT NULL DEFAULT 'vanilla',
             region TEXT NOT NULL DEFAULT '',
             tags TEXT[] NOT NULL DEFAULT '{}',
             status TEXT NOT NULL DEFAULT 'pending',
             online BOOLEAN,
             players_online INTEGER,
             players_max INTEGER,
-            latency_ms INTEGER,
             last_checked_at TIMESTAMPTZ,
             deleted_at TIMESTAMPTZ,
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -93,6 +98,28 @@ pub async fn seed(db: &PgPool) -> Result<()> {
     sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS banner_url TEXT NOT NULL DEFAULT ''")
         .execute(db)
         .await?;
+    sqlx::query(
+        "ALTER TABLE servers ADD COLUMN IF NOT EXISTS links JSONB NOT NULL DEFAULT '[]'::jsonb",
+    )
+    .execute(db)
+    .await?;
+    sqlx::query(
+        "ALTER TABLE servers ADD COLUMN IF NOT EXISTS gallery_urls TEXT[] NOT NULL DEFAULT '{}'",
+    )
+    .execute(db)
+    .await?;
+    sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS minecraft_version_min TEXT NOT NULL DEFAULT ''")
+        .execute(db)
+        .await?;
+    sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS minecraft_version_max TEXT NOT NULL DEFAULT ''")
+        .execute(db)
+        .await?;
+    sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS minecraft_server_category TEXT NOT NULL DEFAULT 'vanilla'")
+        .execute(db)
+        .await?;
+    sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS minecraft_server_software TEXT NOT NULL DEFAULT 'vanilla'")
+        .execute(db)
+        .await?;
     sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS region TEXT NOT NULL DEFAULT ''")
         .execute(db)
         .await?;
@@ -113,7 +140,7 @@ pub async fn seed(db: &PgPool) -> Result<()> {
     sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS players_max INTEGER")
         .execute(db)
         .await?;
-    sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS latency_ms INTEGER")
+    sqlx::query("ALTER TABLE servers DROP COLUMN IF EXISTS latency_ms")
         .execute(db)
         .await?;
     sqlx::query("ALTER TABLE servers ADD COLUMN IF NOT EXISTS last_checked_at TIMESTAMPTZ")

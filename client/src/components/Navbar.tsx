@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/solid-router";
+import { useQuery } from "@tanstack/solid-query";
+import { Show } from "solid-js";
+
+import { currentUserQuery } from "../lib/queries";
 
 export default function Navbar() {
+  const currentUser = useQuery(currentUserQuery);
+
   return (
     <header class="border-b border-border bg-background">
       <nav
@@ -33,12 +39,35 @@ export default function Navbar() {
             <span class="sm:hidden">Add</span>
             <span class="hidden sm:inline">Add a server</span>
           </Link>
-          <Link
-            class="inline-flex h-8 items-center rounded-md bg-accent px-4 text-sm font-semibold text-background transition-colors hover:bg-accent-hover"
-            to="/auth"
+          <Show
+            when={!currentUser.error}
+            fallback={
+              <span class="text-xs text-danger" role="alert">
+                Account status unavailable
+              </span>
+            }
           >
-            Login
-          </Link>
+            <Show when={!currentUser.isPending}>
+              <Show
+                when={currentUser.data}
+                fallback={
+                  <Link
+                    class="inline-flex h-8 items-center rounded-md bg-accent px-4 text-sm font-semibold text-background transition-colors hover:bg-accent-hover"
+                    to="/auth"
+                  >
+                    Login
+                  </Link>
+                }
+              >
+                <Link
+                  class="inline-flex h-8 items-center rounded-md bg-accent px-4 text-sm font-semibold text-background transition-colors hover:bg-accent-hover"
+                  to="/account"
+                >
+                  Account
+                </Link>
+              </Show>
+            </Show>
+          </Show>
         </div>
       </nav>
     </header>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/solid-query';
-import { createFileRoute } from '@tanstack/solid-router';
-import { createSignal, Show } from 'solid-js';
+import { createFileRoute, redirect, useNavigate } from '@tanstack/solid-router';
+import { isServer } from '@solidjs/web';
+import { createEffect, createSignal, Show } from 'solid-js';
 
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -10,6 +11,11 @@ import { currentUserQuery } from '../../lib/queries';
 
 export const Route = createFileRoute('/auth/')({
   head: () => ({ meta: [{ title: 'Sign in' }] }),
+  beforeLoad: async ({ context }) => {
+    if (isServer) return;
+    const user = await context.queryClient.ensureQueryData(currentUserQuery());
+    if (user) throw redirect({ to: '/discover' });
+  },
   component: AuthPage,
 });
 
@@ -17,6 +23,7 @@ type AuthMode = 'login' | 'signup';
 
 function AuthPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const currentUser = useQuery(currentUserQuery);
   const [mode, setMode] = createSignal<AuthMode>('login');
   const [formError, setFormError] = createSignal('');
@@ -66,6 +73,13 @@ function AuthPage() {
 
   const actionError = () =>
     formError() || loginAction.error?.message || signupAction.error?.message || '';
+
+  createEffect(
+    () => currentUser.data,
+    (user) => {
+      if (user) void navigate({ to: '/discover' });
+    },
+  );
 
   function switchMode(nextMode: AuthMode) {
     loginAction.reset();

@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/solid-router";
-import { For, Show } from "solid-js";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
 import { Card } from "./ui/Card";
+import { Icon } from "./ui/Icon";
 import type { Server } from "../lib/servers";
 
 const defaultPorts: Record<string, number> = {
@@ -20,6 +21,35 @@ interface ServerTileProps {
 }
 
 export function ServerTile(props: ServerTileProps) {
+  const [copyState, setCopyState] = createSignal<"idle" | "copied" | "error">("idle");
+  let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
+  const serverAddress = () =>
+    `${props.server.network}${props.server.port !== defaultPorts[props.server.game] ? `:${props.server.port}` : ""}`;
+
+  function clearCopyResetTimer() {
+    if (copyResetTimer) {
+      clearTimeout(copyResetTimer);
+      copyResetTimer = undefined;
+    }
+  }
+
+  onCleanup(clearCopyResetTimer);
+
+  async function copyServerAddress() {
+    clearCopyResetTimer();
+    setCopyState("idle");
+    try {
+      await navigator.clipboard.writeText(serverAddress());
+      setCopyState("copied");
+      copyResetTimer = setTimeout(() => {
+        setCopyState("idle");
+        copyResetTimer = undefined;
+      }, 5000);
+    } catch {
+      setCopyState("error");
+    }
+  }
+
   return (
     <Card class="flex flex-col overflow-hidden">
       <Show when={props.server.banner_url}>
@@ -33,33 +63,64 @@ export function ServerTile(props: ServerTileProps) {
       <div class="flex flex-col gap-5 p-5">
         <div class="flex items-start justify-between gap-3">
           <div class="grid gap-1">
-            <h2 class="text-xl font-semibold">{props.server.name}</h2>
-            <p class="break-all font-mono text-sm text-ink-muted">
-              {props.server.network}
-              {props.server.port !== defaultPorts[props.server.game] &&
-                `:${props.server.port}`}
-            </p>
+            <h2 class="text-xl font-semibold">
+              <Link
+                class="hover:text-accent"
+                to="/servers/$serverId"
+                params={{ serverId: props.server.id }}
+              >
+                {props.server.name}
+              </Link>
+            </h2>
+            <button
+              type="button"
+              class="inline-flex max-w-full items-center gap-2 text-left font-mono text-sm text-ink-muted transition-colors hover:text-ink-strong"
+              aria-label={
+                copyState() === "copied"
+                  ? "Server address copied"
+                  : `Copy server address ${serverAddress()}`
+              }
+              title="Copy server address"
+              onClick={copyServerAddress}
+            >
+              <span class="break-all">{serverAddress()}</span>
+              <Icon
+                class="shrink-0"
+                icon={copyState() === "copied" ? "check" : "copy"}
+              />
+            </button>
+            <Show when={copyState() === "error"}>
+              <span class="text-xs text-danger" role="alert">
+                Could not copy server address.
+              </span>
+            </Show>
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
             <Badge
-              variant={
-                props.server.online
-                  ? "safe"
-                  : props.server.online === false
-                    ? "danger"
-                    : "secondary"
-              }
+              variant="outline"
             >
               {props.server.status === "pending"
                 ? "Checking"
-                : props.server.online
-                  ? `${props.server.latency_ms} ms`
-                  : "Offline"}
+                : props.server.online ? (
+                    <div class="flex items-center gap-2">
+                      <div class="w-2 h-2 bg-safe rounded-full"/>
+                      <span>
+                        {" "}{props.server.players_online} / {props.server.players_max}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <div class="w-2 h-2 bg-danger rounded-full"/>
+                      <span>
+                        {" "}Offline
+                      </span>
+                    </>
+                  )}
             </Badge>
           </div>
         </div>
 
-        <p class="min-h-12 whitespace-pre-line text-sm text-ink-muted">
+        <p class="line-clamp-3 min-h-12 whitespace-pre-line text-sm text-ink-muted">
           {props.server.description || "No description provided."}
         </p>
 
@@ -67,16 +128,15 @@ export function ServerTile(props: ServerTileProps) {
           <Badge variant="outline">
             {props.server.region || "Region not set"}
           </Badge>
-          <Show
-            when={
-              props.server.players_online !== null &&
-              props.server.players_max !== null
-            }
-          >
-            <Badge variant="secondary">
-              {props.server.players_online} / {props.server.players_max} players
-            </Badge>
-          </Show>
+          <Badge variant="outline">
+            {props.server.minecraft_version_min + " - " + props.server.minecraft_version_max || "Version not set"}
+          </Badge>
+          <Badge variant="outline">
+            {props.server.minecraft_server_software || "Software not set"}
+          </Badge>
+          <Badge variant="outline">
+            {props.server.minecraft_server_category || "Category not set"}
+          </Badge>
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -84,10 +144,10 @@ export function ServerTile(props: ServerTileProps) {
             {(serverTag) => (
               <button
                 type="button"
-                class="rounded-pill border border-border px-2 py-1 text-xs text-ink-muted hover:border-accent hover:text-ink-strong"
+                class="bg-surface-accent rounded-pill px-2 py-1 text-xs text-ink-muted hover:border-accent hover:text-ink-strong uppercase transition-colors focus-visible:outline-[3px] focus-visible:outline-accent/45 focus-visible:outline-offset-2"
                 onClick={() => props.onTagSelect(serverTag)}
               >
-                #{serverTag}
+                {serverTag}
               </button>
             )}
           </For>

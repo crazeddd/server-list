@@ -7,7 +7,8 @@ import {
 
 import type { RouterContext } from '../router';
 
-import Navbar  from '../components/Navbar';
+import Footer from '../components/Footer';
+import Navbar from '../components/Navbar';
 
 // The root route: the site-wide layout every route renders inside, plus the
 // not-found boundary. Declaring the RouterContext type here is what types
@@ -16,11 +17,14 @@ import Navbar  from '../components/Navbar';
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({ meta: [{ title: 'Server List' }] }),
   component: () => (
-    <>
+    <div class="flex min-h-screen flex-col">
       <HeadContent />
       <Navbar/>
-      <Outlet />
-    </>
+      <div class="flex-1">
+        <Outlet />
+      </div>
+      <Footer />
+    </div>
   ),
   notFoundComponent: () => (
     <main>

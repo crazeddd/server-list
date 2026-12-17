@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use super::models::{ProbeResult, ServerTarget};
 
-const PROBE_INTERVAL: Duration = Duration::from_secs(30);
+const PROBE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 const BATCH_SIZE: usize = 8;
 
@@ -33,7 +33,7 @@ async fn check_due_servers(db: &PgPool) -> Result<()> {
     let servers = sqlx::query_as::<_, ServerTarget>(
         "SELECT id, network, port FROM servers
          WHERE deleted_at IS NULL AND owner_id IS NOT NULL
-           AND (last_checked_at IS NULL OR last_checked_at < NOW() - INTERVAL '30 seconds')
+           AND (last_checked_at IS NULL OR last_checked_at < NOW() - INTERVAL '5 minutes')
          ORDER BY last_checked_at NULLS FIRST
          LIMIT 100",
     )
@@ -64,13 +64,12 @@ async fn store_result(db: &PgPool, id: Uuid, result: Result<ProbeResult>) -> Res
         Ok(result) => {
             sqlx::query(
                 "UPDATE servers SET status = 'online', online = TRUE, players_online = $2,
-                 players_max = $3, latency_ms = $4, last_checked_at = NOW()
+                 players_max = $3, last_checked_at = NOW()
                  WHERE id = $1 AND deleted_at IS NULL",
             )
             .bind(id)
             .bind(result.players_online)
             .bind(result.players_max)
-            .bind(result.latency_ms)
             .execute(db)
             .await
             .context("failed to store successful server probe")?;
@@ -81,7 +80,7 @@ async fn store_result(db: &PgPool, id: Uuid, result: Result<ProbeResult>) -> Res
                 "UPDATE servers SET
                  status = CASE WHEN status = 'pending' THEN 'pending' ELSE 'offline' END,
                  online = CASE WHEN status = 'pending' THEN NULL ELSE FALSE END,
-                 players_online = NULL, players_max = NULL, latency_ms = NULL, last_checked_at = NOW()
+                 players_online = NULL, players_max = NULL, last_checked_at = NOW()
                  WHERE id = $1 AND deleted_at IS NULL",
             )
             .bind(id)
@@ -111,7 +110,6 @@ async fn probe_inner(host: &str, port: u16) -> Result<ProbeResult> {
     let mut stream = TcpStream::connect(address)
         .await
         .context("failed to connect to Minecraft server")?;
-    let started = tokio::time::Instant::now();
 
     let host_bytes = host.as_bytes();
     let mut handshake = Vec::with_capacity(host_bytes.len() + 8);
@@ -155,7 +153,6 @@ async fn probe_inner(host: &str, port: u16) -> Result<ProbeResult> {
     Ok(ProbeResult {
         players_online,
         players_max,
-        latency_ms: i32::try_from(started.elapsed().as_millis()).ok(),
     })
 }
 

@@ -1,10 +1,10 @@
-@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Inter:opsz,wght@14..32,100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&family=Inter:opsz,wght@14..32,100..900&display=swap");
 @import "tailwindcss";
 
 @theme {
   --color-background: oklch(14.479% 0.00002 271.152);
   --color-surface: #1c1e1e;
-  --color-surface-accent: #10002b;
+  --color-surface-accent: #282b2b;
   --color-surface-muted: oklch(18.425% 0.00433 308.037);
   --color-ink-strong: hsl(200 100% 98%);
   --color-ink: hsla(180 1% 80% / 0.8);
@@ -24,6 +24,7 @@
 
   --font-body: "Inter", sans-serif;
   --font-display: "Geist", sans-serif;
+  --font-mono: "Geist Mono", monospace;
 
   --spacing-0: 0rem;
   --spacing-1: 0.25rem;

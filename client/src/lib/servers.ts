@@ -7,15 +7,25 @@ export interface Server {
   port: number;
   description: string;
   banner_url: string;
+  links: ServerLink[];
+  gallery_urls: string[];
+  minecraft_version_min: string;
+  minecraft_version_max: string;
+  minecraft_server_category: 'vanilla' | 'modded';
+  minecraft_server_software: 'vanilla' | 'fabric' | 'forge' | 'quilt' | 'neoforge' | 'other';
   region: string;
   tags: string[];
   status: 'pending' | 'online' | 'offline';
   online: boolean | null;
   players_online: number | null;
   players_max: number | null;
-  latency_ms: number | null;
   last_checked_at: string | null;
   created_at: string;
+}
+
+export interface ServerLink {
+  label: string;
+  url: string;
 }
 
 export interface ServerInput {
@@ -24,6 +34,12 @@ export interface ServerInput {
   port: number;
   description: string;
   banner_url: string;
+  links: ServerLink[];
+  gallery_urls: string[];
+  minecraft_version_min: string;
+  minecraft_version_max: string;
+  minecraft_server_category: 'vanilla' | 'modded';
+  minecraft_server_software: 'vanilla' | 'fabric' | 'forge' | 'quilt' | 'neoforge' | 'other';
   region: string;
   tags: string[];
 }
@@ -33,6 +49,10 @@ export interface ServerFilters {
   tag?: string;
   region?: string;
   online?: boolean;
+  version?: string;
+  category?: 'vanilla' | 'modded';
+  software?: Server['minecraft_server_software'];
+  game?: Server['game'];
 }
 
 export class ServerError extends Error {

@@ -20,7 +20,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-transparent bg-ink-strong text-background enabled:hover:bg-ink",
   outline:
     "border border-border bg-transparent text-ink enabled:hover:border-border-strong enabled:hover:bg-surface",
-  danger: "border-0 bg-danger enabled:hover:bg-[#ff7474]",
+  danger: "text-background border-0 bg-danger enabled:hover:bg-[#ff7474]",
   safe:
     "border-0 bg-safe text-[#071b12] enabled:hover:bg-[#5effad]",
 };
