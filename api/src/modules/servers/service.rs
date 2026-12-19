@@ -432,11 +432,14 @@ fn valid_http_url(value: &str) -> bool {
 }
 
 fn valid_minecraft_software(category: &str, software: &str) -> bool {
-    match (category, software) {
-        ("vanilla", "vanilla") => true,
-        ("modded", "fabric" | "forge" | "quilt" | "neoforge" | "other") => true,
-        _ => false,
-    }
+    matches!(
+        (category, software),
+        ("vanilla", "vanilla")
+            | (
+                "modded",
+                "fabric" | "forge" | "quilt" | "neoforge" | "other"
+            )
+    )
 }
 
 fn valid_host(host: &str) -> bool {

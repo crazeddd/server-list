@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
-import { createFileRoute, Link } from "@tanstack/solid-router";
+import { createFileRoute } from "@tanstack/solid-router";
 import { isServer } from "@solidjs/web";
 import { For, Show, createSignal } from "solid-js";
 
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { Input } from "../../components/ui/Input";
 import { Select } from "../../components/ui/Select";
 import { ServerTile } from "../../components/ServerTile";
@@ -87,17 +88,13 @@ function MinecraftDiscoveryPage() {
 
   return (
     <main class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:py-12">
+      <div class="mb-5">
+        <Breadcrumbs
+          items={[{ label: "Discover", href: "/discover" }, { label: "Minecraft" }]}
+        />
+      </div>
       <header class="mb-8 flex flex-wrap items-end justify-between gap-5">
-        <div class="grid gap-3">
-          <Link
-            class="text-sm font-semibold text-ink-muted hover:underline"
-            to="/discover"
-          >
-            {"<"}- All games
-          </Link>
-
-          <h1 class="text-4xl tracking-tight">Minecraft Java servers</h1>
-        </div>
+        <h1 class="text-4xl tracking-tight">Minecraft Java servers</h1>
       </header>
 
       <section

@@ -9,6 +9,7 @@ import { isServer } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 
 import { Badge } from '../../components/ui/Badge';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { Icon } from '../../components/ui/Icon';
 import { currentUserQuery } from '../../lib/queries';
 import { getServer } from '../../lib/servers';
@@ -46,7 +47,7 @@ function ServerDetailsPage() {
   }
 
   const detailsPage = (
-    <main class="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 lg:py-12">
+    <main class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:py-12">
       <Show when={server.isPending}>
         <p class="py-12 text-center text-ink-muted" role="status">Loading server…</p>
       </Show>
@@ -71,6 +72,13 @@ function ServerDetailsPage() {
 
           return (
             <article class="grid gap-8">
+              <Breadcrumbs
+                items={[
+                  { label: 'Discover', href: '/discover' },
+                  { label: 'Minecraft', href: '/discover/minecraft' },
+                  { label: item.name },
+                ]}
+              />
               <Show when={item.banner_url}>
                 <img
                   class="max-h-80 w-full rounded-lg border border-border object-cover"
@@ -294,9 +302,6 @@ function ServerDetailsPage() {
                   ? `Last checked ${new Date(item.last_checked_at).toLocaleString()}`
                   : 'Waiting for first status check'}
               </p>
-              <Link class="font-semibold text-accent underline" to="/discover">
-                Back to discovery
-              </Link>
             </article>
           );
         }}

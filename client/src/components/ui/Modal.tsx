@@ -69,7 +69,7 @@ export const Modal: Component<ModalProps> = (props) => {
                 class="cursor-pointer border-0 bg-transparent p-0 text-base leading-none text-ink-muted hover:text-ink-strong"
                 type="button"
                 aria-label="Close dialog"
-                onClick={props.onClose}
+                onClick={() => props.onClose()}
               >
                 <Icon icon="xmark" size="lg" />
               </button>

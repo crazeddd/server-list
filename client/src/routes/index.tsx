@@ -33,12 +33,7 @@ function RouteComponent() {
         class="grid items-center gap-8 rounded-[3rem] border border-border shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:gap-12 overflow-hidden"
       >
         <div class="flex flex-col items-start gap-6 sm:p-8 lg:p-16">
-          {/* <p class="text-xs font-bold tracking-[0.18em] uppercase">
-            Hey, we just launched!
-          </p> */}
-          <h1
-            class="tracking-tight text-ink-strong"
-          >
+          <h1 class="tracking-tight text-ink-strong">
             Find or list your game server today.
           </h1>
           <p class="max-w-2xl text-lg leading-relaxed text-ink-muted">
@@ -62,12 +57,7 @@ function RouteComponent() {
         </div>
 
         <div>
-          <img
-            class="h-full w-full object-cover"
-            src="/Group 1.png"
-            alt=""
-          />
-       
+          <img class="h-full w-full object-cover" src="/Group 1.png" alt="" />
         </div>
       </section>
 

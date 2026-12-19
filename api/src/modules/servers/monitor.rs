@@ -99,12 +99,11 @@ async fn probe(host: &str, port: u16) -> Result<ProbeResult> {
 }
 
 async fn probe_inner(host: &str, port: u16) -> Result<ProbeResult> {
-    let addresses = lookup_host((host, port))
+    let mut addresses = lookup_host((host, port))
         .await
         .context("failed to resolve Minecraft server address")?;
     let address = addresses
-        .filter(|address| is_public_ip(address.ip()))
-        .next()
+        .find(|address| is_public_ip(address.ip()))
         .ok_or_else(|| anyhow!("server address did not resolve to a public IP"))?;
 
     let mut stream = TcpStream::connect(address)
@@ -235,7 +234,7 @@ mod tests {
         assert!(is_public_ip(IpAddr::V6(
             "2606:4700:4700::1111".parse().unwrap()
         )));
-        assert!(!is_public_ip(IpAddr::V6(Ipv6Addr::LOCALHOST.into())));
+        assert!(!is_public_ip(IpAddr::V6(Ipv6Addr::LOCALHOST)));
         assert!(!is_public_ip(IpAddr::V6("2001:db8::1".parse().unwrap())));
         assert!(!is_public_ip(IpAddr::V6("2002::1".parse().unwrap())));
         assert!(!is_public_ip(IpAddr::V6("2001:0::1".parse().unwrap())));

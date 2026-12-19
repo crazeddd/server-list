@@ -21,7 +21,9 @@ interface ServerTileProps {
 }
 
 export function ServerTile(props: ServerTileProps) {
-  const [copyState, setCopyState] = createSignal<"idle" | "copied" | "error">("idle");
+  const [copyState, setCopyState] = createSignal<"idle" | "copied" | "error">(
+    "idle",
+  );
   let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
   const serverAddress = () =>
     `${props.server.network}${props.server.port !== defaultPorts[props.server.game] ? `:${props.server.port}` : ""}`;
@@ -44,7 +46,7 @@ export function ServerTile(props: ServerTileProps) {
       copyResetTimer = setTimeout(() => {
         setCopyState("idle");
         copyResetTimer = undefined;
-      }, 5000);
+      }, 1000);
     } catch {
       setCopyState("error");
     }
@@ -72,51 +74,26 @@ export function ServerTile(props: ServerTileProps) {
                 {props.server.name}
               </Link>
             </h2>
-            <button
-              type="button"
-              class="inline-flex max-w-full items-center gap-2 text-left font-mono text-sm text-ink-muted transition-colors hover:text-ink-strong"
-              aria-label={
-                copyState() === "copied"
-                  ? "Server address copied"
-                  : `Copy server address ${serverAddress()}`
-              }
-              title="Copy server address"
-              onClick={copyServerAddress}
-            >
-              <span class="break-all">{serverAddress()}</span>
-              <Icon
-                class="shrink-0"
-                icon={copyState() === "copied" ? "check" : "copy"}
-              />
-            </button>
-            <Show when={copyState() === "error"}>
-              <span class="text-xs text-danger" role="alert">
-                Could not copy server address.
-              </span>
-            </Show>
           </div>
           <div class="flex flex-wrap items-center justify-end gap-2">
-            <Badge
-              variant="outline"
-            >
-              {props.server.status === "pending"
-                ? "Checking"
-                : props.server.online ? (
-                    <div class="flex items-center gap-2">
-                      <div class="w-2 h-2 bg-safe rounded-full"/>
-                      <span>
-                        {" "}{props.server.players_online} / {props.server.players_max}
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <div class="w-2 h-2 bg-danger rounded-full"/>
-                      <span>
-                        {" "}Offline
-                      </span>
-                    </>
-                  )}
-            </Badge>
+            <div class="flex items-center gap-1 text-sm bg-surface-muted rounded-sm px-2 py-1">
+              {props.server.status === "pending" ? (
+                "Checking"
+              ) : props.server.online ? (
+                <div class="flex items-center gap-2">
+                  <div class="w-2 h-2 bg-safe rounded-full" />
+                  <span>
+                    {" "}
+                    {props.server.players_online} / {props.server.players_max}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div class="w-2 h-2 bg-danger rounded-full" />
+                  <span> Offline</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -124,20 +101,21 @@ export function ServerTile(props: ServerTileProps) {
           {props.server.description || "No description provided."}
         </p>
 
-        <div class="flex flex-wrap gap-2 text-sm">
+        {/* <div class="flex flex-wrap gap-2 text-sm">
           <Badge variant="outline">
             {props.server.region || "Region not set"}
           </Badge>
           <Badge variant="outline">
-            {props.server.minecraft_version_min + " - " + props.server.minecraft_version_max || "Version not set"}
+            {props.server.minecraft_version_max
+              ? `${props.server.minecraft_version_min} - ${props.server.minecraft_version_max}`
+              : props.server.minecraft_version_min
+                ? `${props.server.minecraft_version_min}`
+                : "Version not set"}
           </Badge>
           <Badge variant="outline">
             {props.server.minecraft_server_software || "Software not set"}
           </Badge>
-          <Badge variant="outline">
-            {props.server.minecraft_server_category || "Category not set"}
-          </Badge>
-        </div>
+        </div> */}
 
         <div class="flex flex-wrap gap-2">
           <For each={props.server.tags}>
@@ -152,6 +130,32 @@ export function ServerTile(props: ServerTileProps) {
             )}
           </For>
         </div>
+
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          class="flex items-center gap-2"
+          data-testid="copy-server-address-button"
+          aria-label={
+            copyState() === "copied"
+              ? "Server address copied"
+              : `Copy server address ${serverAddress()}`
+          }
+          title="Copy server address"
+          onClick={copyServerAddress}
+        >
+          <span class="break-all">{serverAddress()}</span>
+          <Icon
+            class="shrink-0"
+            icon={copyState() === "copied" ? "check" : "copy"}
+          />
+        </Button>
+        <Show when={copyState() === "error"}>
+          <span class="text-xs text-danger" role="alert">
+            Could not copy server address.
+          </span>
+        </Show>
 
         <div class="mt-auto border-t border-border pt-4">
           <p class="text-xs text-ink-faint">

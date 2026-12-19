@@ -23,10 +23,6 @@ export default async function setup(
     createMemoryHistory({ initialEntries: [url.pathname + url.search] }),
   );
 
-  // Matches the URL and *starts* the matched loaders' prefetches; the render
-  // below begins while they are in flight and each useQuery read suspends on
-  // its own query. Server functions run in-process here, session cookie
-  // and all.
   await router.load();
 
   // A server load never throws for redirects — a `redirect()` from

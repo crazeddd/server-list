@@ -1,7 +1,7 @@
 {
-  "name": "example-fullstack-tanstack",
+  "name": "server-list-client",
   "version": "0.0.0",
-  "description": "",
+  "description": "Web client for the Server List application.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,6 @@
   "license": "MIT",
   "devDependencies": {
     "@solidjs/diagnostics": "^2.0.1",
-    "@solidjs/start-devtools": "^1.0.0-next.4",
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -22,7 +21,6 @@
     "@testing-library/jest-dom": "^7.0.0",
     "@types/node": "^26.6.6",
     "eslint-plugin-solid": "~0.20.0",
-    "filesystem-routing": "0.5.0",
     "jsdom": "^31.0.0",
     "oxlint": "~1.92.0",
     "tailwindcss": "^4.3.5",
@@ -33,14 +31,9 @@
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@remix-run/cookie": "^1.0.2",
     "@solidjs/web": "^2.0.1",
     "@tanstack/solid-query": "^6.0.0-rc.6",
     "@tanstack/solid-router": "^2.0.0-rc.11",
-    "solid-js": "^2.0.1",
-    "valibot": "^1.4.2"
-  },
-  "workspaces": [
-    "."
-  ]
+    "solid-js": "^2.0.1"
+  }
 }

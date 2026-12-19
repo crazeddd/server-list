@@ -1,6 +1,3 @@
-// The router factory shared by the client boot (src/App.tsx), the per-request
-// SSR setup (src/setup.tsx), and the single-flight collector
-// (src/server-config.ts), so all three routers are identical.
 import type { QueryClient } from '@tanstack/solid-query';
 import type { RouterHistory } from '@tanstack/solid-router';
 import { createRouter } from '@tanstack/solid-router';
